@@ -1,28 +1,33 @@
-# Zim — plugin « Thèmes »
+# Zim — Themes plugin
 
-Plugin pour [Zim Desktop Wiki](https://zim-wiki.org) qui ajoute un onglet
-**Thèmes** dans *Édition → Préférences* pour changer l'apparence de Zim en un clic.
+🇬🇧 **English** · 🇫🇷 [Français](README.fr.md)
 
-![Onglet Thèmes dans les Préférences](screenshots/onglet.png)
+A plugin for [Zim Desktop Wiki](https://zim-wiki.org) that adds a **Themes** tab
+(*Thèmes*) to *Edit → Preferences*, so you can change Zim's look in one click.
 
-## Fonctionnalités
+![Themes tab in the Preferences dialog](screenshots/onglet.png)
 
-- **5 thèmes intégrés** : Ardoise, Clair classique, Sombre, Sépia, Arctique,
-  ainsi que « Aucun » pour garder l'apparence GTK habituelle.
-- **Aperçu en direct** : le thème s'applique dès qu'on clique dessus.
-  *Valider* le garde, *Annuler* revient au précédent.
-- **Thème complet** : fond et texte de la page, panneau latéral, barre de chemin,
-  mais aussi titres, liens, étiquettes, code, surlignage et texte barré.
-  Les thèmes sombres activent aussi la variante sombre du thème GTK.
-- **Thèmes personnels** : n'importe quel fichier `.css` déposé dans
-  `~/.local/share/zim/themes/` apparaît dans la liste.
-- **Désactivation propre** : désactiver le plugin remet Zim exactement comme avant.
+## Features
 
-![Les thèmes intégrés](screenshots/themes.png)
+- **5 built-in themes**: Ardoise (slate), Clair classique (classic light),
+  Sombre (dark), Sépia, Arctique (arctic), plus *Aucun* (none) to keep your
+  usual GTK look.
+- **Live preview**: a theme is applied as soon as you click it.
+  *OK* keeps it, *Cancel* restores the previous one.
+- **Complete theming**: page background and text, side pane, path bar, and also
+  headings, links, tags, code, highlights and strikethrough text.
+  Dark themes also switch GTK to its dark variant.
+- **Custom themes**: any `.css` file placed in `~/.local/share/zim/themes/`
+  shows up in the list.
+- **Clean uninstall**: disabling the plugin puts Zim back exactly as it was.
+
+> The plugin's interface is in French.
+
+![The built-in themes](screenshots/themes.png)
 
 ## Installation
 
-1. Copier le dossier `themes` dans le dossier des plugins de Zim :
+1. Copy the `themes` folder into Zim's plugin folder:
 
    ```bash
    git clone https://github.com/GalouFR/zim-plugin-themes.git
@@ -30,48 +35,48 @@ Plugin pour [Zim Desktop Wiki](https://zim-wiki.org) qui ajoute un onglet
    cp -r zim-plugin-themes/themes ~/.local/share/zim/plugins/themes
    ```
 
-2. Relancer Zim.
-3. Dans *Édition → Préférences → Greffons*, cocher **Thèmes**.
-4. Rouvrir *Édition → Préférences* : l'onglet **Thèmes** apparaît en dernier.
+2. Restart Zim.
+3. In *Edit → Preferences → Plugins*, enable **Thèmes**.
+4. Reopen *Edit → Preferences*: the **Thèmes** tab is the last one.
 
-Le thème peut aussi être choisi depuis *Préférences → Greffons → Thèmes → Configurer*.
+The theme can also be picked from *Preferences → Plugins → Thèmes → Configure*.
 
-## Créer son propre thème
+## Creating your own theme
 
-Copier [`examples/Océan.css`](examples/Océan.css) dans `~/.local/share/zim/themes/`,
-le renommer et l'adapter. Le nom du fichier, sans `.css`, est le nom affiché.
-Il faut relancer Zim pour qu'un nouveau fichier apparaisse dans la liste.
+Copy [`examples/Océan.css`](examples/Océan.css) to `~/.local/share/zim/themes/`,
+rename it and edit it. The file name, without `.css`, is the name shown in the list.
+Restart Zim for a new file to appear.
 
-Éléments de Zim utilisables en CSS :
+Zim elements you can style with CSS:
 
-| Sélecteur | Élément |
+| Selector | Element |
 |---|---|
-| `#zim-pageview`, `#zim-pageview text` | zone de texte de la page |
-| `#zim-pageview selection` | texte sélectionné |
-| `#zim-sidepane` | panneau latéral |
-| `#zim-pageindex` | arborescence des pages |
-| `.zim-pathbar-path-button` | boutons de la barre de chemin |
+| `#zim-pageview`, `#zim-pageview text` | page text area |
+| `#zim-pageview selection` | selected text |
+| `#zim-sidepane` | side pane |
+| `#zim-pageindex` | page tree |
+| `.zim-pathbar-path-button` | path bar buttons |
 
-Les thèmes personnels ne changent que l'interface. Les couleurs du texte (titres,
-liens, code) restent celles de `~/.config/zim/style.conf`.
+Custom themes only change the interface. Text colors (headings, links, code)
+stay those of `~/.config/zim/style.conf`.
 
-Pour ajouter un thème intégré avec les couleurs du texte, il suffit d'ajouter une
-entrée au dictionnaire `BUILTIN_THEMES` dans `themes/__init__.py`.
+To add a built-in theme with text colors, add an entry to the `BUILTIN_THEMES`
+dictionary in `themes/__init__.py`.
 
-## Fonctionnement
+## How it works
 
-- Les styles sont appliqués avec une priorité juste au-dessus de
-  `~/.config/gtk-3.0/gtk.css` : le thème choisi l'emporte sur d'éventuelles
-  règles Zim dans ce fichier. Le choix « Aucun » rend la main à `gtk.css`.
-- Zim n'offre pas d'API pour ajouter un onglet aux Préférences. Le plugin
-  complète donc la fenêtre des Préférences à son ouverture. Si une future version
-  de Zim change cette fenêtre, l'onglet peut ne plus apparaître, mais Zim continue
-  de fonctionner et le thème reste réglable depuis *Greffons → Thèmes → Configurer*.
+- Styles are applied with a priority just above `~/.config/gtk-3.0/gtk.css`,
+  so the selected theme wins over any Zim rules in that file. Choosing *Aucun*
+  hands control back to `gtk.css`.
+- Zim has no API to add a tab to the Preferences dialog, so the plugin extends
+  the dialog when it opens. If a future Zim version changes that dialog, the tab
+  may stop appearing, but Zim keeps working and the theme can still be set from
+  *Plugins → Thèmes → Configure*.
 
-## Compatibilité
+## Compatibility
 
-Testé avec Zim 0.76 (GTK 3, Python 3) sous Linux.
+Tested with Zim 0.76 (GTK 3, Python 3) on Linux.
 
-## Licence
+## License
 
 [MIT](LICENSE)
