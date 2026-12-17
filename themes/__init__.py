@@ -1,16 +1,17 @@
-# Plugin Zim « Thèmes »
+# Zim "Themes" plugin
 #
-# Ajoute un onglet « Thèmes » dans Édition → Préférences pour choisir
-# l'apparence de Zim (page, panneau latéral, titres, liens, code…).
+# Adds a "Themes" tab to Edit -> Preferences to choose Zim's look
+# (page, side pane, headings, links, code...).
 #
-# Installation : copier ce dossier dans ~/.local/share/zim/plugins/themes/
-# puis activer « Thèmes » dans Préférences → Plugins.
+# Install: copy this folder to ~/.local/share/zim/plugins/themes/
+# then enable "Themes" in Preferences -> Plugins.
 #
-# Thèmes personnels : déposer des fichiers .css dans
-# ~/.local/share/zim/themes/ ; ils apparaissent dans la liste
-# (seules les couleurs GTK sont appliquées, pas celles du texte).
+# Custom themes: put .css files in ~/.local/share/zim/themes/;
+# they show up in the list (only GTK colors are applied, not text colors).
 #
-# Testé avec Zim 0.76.
+# The interface is available in English and French, following Zim's language.
+#
+# Tested with Zim 0.76.
 
 import copy
 import logging
@@ -26,17 +27,80 @@ from zim.gui import preferencesdialog
 
 logger = logging.getLogger('zim.plugins.themes')
 
-NONE_THEME = 'Aucun (gtk.css)'
+
+# ----------------------------------------------------------------------
+# Translations
+
+def _detect_language():
+	'''Same environment variables gettext (and so Zim) uses'''
+	for var in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
+		value = os.environ.get(var)
+		if value:
+			return 'fr' if value.split(':')[0].lower().startswith('fr') else 'en'
+	return 'en'
+
+
+LANG = _detect_language()
+
+STRINGS = {
+	'plugin_name': {'en': 'Themes', 'fr': 'Thèmes'},
+	'plugin_description': {
+		'en': 'Adds a "Themes" tab to the Preferences to choose how Zim looks: '
+			'page, side pane, headings, links, code.\n'
+			'Custom themes: .css files in ~/.local/share/zim/themes/',
+		'fr': 'Ajoute un onglet « Thèmes » dans les Préférences pour choisir '
+			"l'apparence de Zim : page, panneau latéral, titres, liens, code.\n"
+			'Thèmes personnels : fichiers .css dans ~/.local/share/zim/themes/',
+	},
+	'pref_label': {'en': 'Theme', 'fr': 'Thème'},
+	'tab_label': {'en': 'Themes', 'fr': 'Thèmes'},
+	'intro': {
+		'en': 'Click a theme to try it. <b>OK</b> keeps it, '
+			'<b>Cancel</b> goes back to the previous one.',
+		'fr': "Cliquez sur un thème pour l'essayer. <b>Valider</b> le garde, "
+			'<b>Annuler</b> revient au précédent.',
+	},
+	'hint': {
+		'en': '<small>Custom themes: .css files in '
+			'<tt>~/.local/share/zim/themes/</tt> (restart Zim to see new ones).</small>',
+		'fr': '<small>Thèmes personnels : fichiers .css dans '
+			'<tt>~/.local/share/zim/themes/</tt> (relancer Zim pour les voir).</small>',
+	},
+	'custom': {'en': 'custom', 'fr': 'personnel'},
+	'none': {'en': 'None (gtk.css)', 'fr': 'Aucun (gtk.css)'},
+	'slate': {'en': 'Slate', 'fr': 'Ardoise'},
+	'classic': {'en': 'Classic light', 'fr': 'Clair classique'},
+	'dark': {'en': 'Dark', 'fr': 'Sombre'},
+	'sepia': {'en': 'Sepia', 'fr': 'Sépia'},
+	'arctic': {'en': 'Arctic', 'fr': 'Arctique'},
+}
+
+
+def tr(key):
+	return STRINGS[key][LANG]
+
+
+# ----------------------------------------------------------------------
+# Themes
+
+NONE_THEME = 'none'
+USER_PREFIX = 'user:'
+
+# Theme names stored by the first (French-only) version of the plugin
+LEGACY_NAMES = {
+	'Aucun (gtk.css)': 'none', 'Ardoise': 'slate', 'Clair classique': 'classic',
+	'Sombre': 'dark', 'Sépia': 'sepia', 'Arctique': 'arctic',
+}
 
 USER_THEMES_DIR = os.path.join(
 	os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'),
 	'zim', 'themes')
 
-# Priorité juste au-dessus de ~/.config/gtk-3.0/gtk.css (USER = 800)
+# Just above ~/.config/gtk-3.0/gtk.css (USER = 800)
 PRIORITY = Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
 
 BUILTIN_THEMES = {
-	'Ardoise': dict(
+	'slate': dict(
 		dark=False,
 		page_bg='#FCFCFA', page_fg='#1F2328', select_bg='#BFD9EE', caret='#2F6F73',
 		side_bg='#2F4F4F', side_hover='#3B5E5E', side_fg='#CFE0E0',
@@ -44,7 +108,7 @@ BUILTIN_THEMES = {
 		heading='#2F6F73', link='#1F6FB2', tag='#C0601A',
 		code='#7A3E9D', code_bg='#EEF2F2', mark='#FFE98A', strike='#8A8F94',
 	),
-	'Clair classique': dict(
+	'classic': dict(
 		dark=False,
 		page_bg='#FFFFFF', page_fg='#000000', select_bg='#B5D5FF', caret='#000000',
 		side_bg='#F6F5F4', side_hover='#E8E6E3', side_fg='#2E3436',
@@ -52,7 +116,7 @@ BUILTIN_THEMES = {
 		heading='#4E9A06', link='#1A5FB4', tag='#CE5C00',
 		code='#2E3436', code_bg='#F0F0F0', mark='#FFFF00', strike='#808080',
 	),
-	'Sombre': dict(
+	'dark': dict(
 		dark=True,
 		page_bg='#1E2227', page_fg='#D7DAE0', select_bg='#3E4A5B', caret='#61AFEF',
 		side_bg='#16191D', side_hover='#262B32', side_fg='#ABB2BF',
@@ -60,7 +124,7 @@ BUILTIN_THEMES = {
 		heading='#98C379', link='#61AFEF', tag='#D19A66',
 		code='#E5C07B', code_bg='#2A2F37', mark='#7A6200', strike='#6B7280',
 	),
-	'Sépia': dict(
+	'sepia': dict(
 		dark=False,
 		page_bg='#F4ECD8', page_fg='#3B3228', select_bg='#E3CFA8', caret='#8B4513',
 		side_bg='#5B4636', side_hover='#6B5444', side_fg='#EADBC8',
@@ -68,7 +132,7 @@ BUILTIN_THEMES = {
 		heading='#8B4513', link='#1F5F8B', tag='#A0522D',
 		code='#6B3E26', code_bg='#EADFC5', mark='#F2D16B', strike='#9A8C7A',
 	),
-	'Arctique': dict(
+	'arctic': dict(
 		dark=True,
 		page_bg='#2E3440', page_fg='#D8DEE9', select_bg='#434C5E', caret='#88C0D0',
 		side_bg='#242933', side_hover='#323A48', side_fg='#C4CCD8',
@@ -118,10 +182,10 @@ CSS_TEMPLATE = '''
 }
 '''
 
-# Styles d'origine de Zim, avant toute modification par ce plugin
+# Zim's original text styles, before this plugin changes anything
 PRISTINE_TAG_STYLES = copy.deepcopy(dict(TextBuffer.tag_styles))
 
-# Couleurs du texte de la page : (style Zim, propriété GtkTextTag, clé du thème)
+# Page text colors: (Zim style, GtkTextTag property, theme key)
 TAG_COLORS = [(h, 'foreground', 'heading') for h in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6')] + [
 	('link', 'foreground', 'link'),
 	('page-link', 'foreground', 'link'),
@@ -144,48 +208,52 @@ def list_user_themes():
 
 
 def list_themes():
-	return [NONE_THEME] + list(BUILTIN_THEMES) + list_user_themes()
+	'''List of (id, label) for every available theme'''
+	themes = [(NONE_THEME, tr('none'))]
+	themes += [(key, tr(key)) for key in BUILTIN_THEMES]
+	themes += [(USER_PREFIX + name, '%s (%s)' % (name, tr('custom')))
+		for name in list_user_themes()]
+	return themes
 
 
-def theme_colors(name):
-	'''Retourne les couleurs d'un thème intégré, ou None'''
-	return BUILTIN_THEMES.get(name)
+def theme_colors(theme_id):
+	'''Colors of a built-in theme, or None'''
+	return BUILTIN_THEMES.get(theme_id)
 
 
-def theme_css(name):
-	if name in BUILTIN_THEMES:
-		return CSS_TEMPLATE % BUILTIN_THEMES[name]
-	path = os.path.join(USER_THEMES_DIR, name + '.css')
-	if os.path.isfile(path):
-		with open(path, encoding='utf-8') as f:
-			return f.read()
+def theme_css(theme_id):
+	if theme_id in BUILTIN_THEMES:
+		return CSS_TEMPLATE % BUILTIN_THEMES[theme_id]
+	if theme_id and theme_id.startswith(USER_PREFIX):
+		path = os.path.join(USER_THEMES_DIR, theme_id[len(USER_PREFIX):] + '.css')
+		if os.path.isfile(path):
+			with open(path, encoding='utf-8') as f:
+				return f.read()
 	return None
 
 
 class ThemesPlugin(PluginClass):
 
 	plugin_info = {
-		'name': 'Thèmes',
-		'description': (
-			'Ajoute un onglet « Thèmes » dans les Préférences pour choisir '
-			"l'apparence de Zim : page, panneau latéral, titres, liens, code.\n"
-			'Thèmes personnels : fichiers .css dans ~/.local/share/zim/themes/'),
+		'name': tr('plugin_name'),
+		'description': tr('plugin_description'),
 		'author': 'Gaël Lemé',
 		'help': '',
 	}
 
 	plugin_preferences = (
-		('theme', 'choice', 'Thème', 'Ardoise', tuple(list_themes())),
+		('theme', 'choice', tr('pref_label'), 'slate', tuple(list_themes())),
 	)
 
 	def __init__(self):
+		self._migrate_legacy_preference()
 		PluginClass.__init__(self)
 		self._provider = None
-		self._active = None       # thème intégré actuellement appliqué
+		self._active = None       # built-in theme currently applied
 		self._orig_dark = None
 		self.extensions_list = []
 
-		# Injecte l'onglet dans la fenêtre des Préférences
+		# Add our tab to the Preferences dialog
 		self._orig_prefs_init = preferencesdialog.PreferencesDialog.__init__
 		plugin = self
 
@@ -194,15 +262,28 @@ class ThemesPlugin(PluginClass):
 			try:
 				plugin._add_preferences_tab(dialog)
 			except Exception:
-				logger.exception('Thèmes : impossible d\'ajouter l\'onglet')
+				logger.exception('Themes: could not add the Preferences tab')
 
 		preferencesdialog.PreferencesDialog.__init__ = patched_init
 
 		self.connectto(self.preferences, 'changed', self.on_preferences_changed)
-		# Zim réapplique son réglage « thème sombre » quand ses préférences changent
+		# Zim re-applies its own "dark theme" setting when its preferences change
 		self.connectto(ConfigManager.preferences['GtkInterface'], 'changed',
 			lambda *a: GLib.idle_add(self.reapply_dark))
 		self.apply_theme()
+
+	@classmethod
+	def _migrate_legacy_preference(cls):
+		'''Convert theme names saved by the French-only version to ids'''
+		try:
+			section = ConfigManager.preferences[cls.config_key]
+			raw = section._input.get('theme')
+			if raw in LEGACY_NAMES:
+				section._input['theme'] = LEGACY_NAMES[raw]
+			elif raw in list_user_themes():
+				section._input['theme'] = USER_PREFIX + raw
+		except Exception:
+			logger.exception('Themes: could not migrate the saved theme')
 
 	# ------------------------------------------------------------------
 	def destroy(self):
@@ -214,26 +295,26 @@ class ThemesPlugin(PluginClass):
 		self.apply_theme()
 
 	# ------------------------------------------------------------------
-	def apply_theme(self, name=None):
-		name = name or self.preferences['theme']
+	def apply_theme(self, theme_id=None):
+		theme_id = theme_id or self.preferences['theme']
 		self.remove_theme()
-		if name == NONE_THEME:
+		if theme_id == NONE_THEME:
 			return
 
-		css = theme_css(name)
+		css = theme_css(theme_id)
 		if css:
 			provider = Gtk.CssProvider()
 			try:
 				provider.load_from_data(css.encode('utf-8'))
 			except Exception:
-				logger.exception('Thèmes : CSS invalide pour %s', name)
+				logger.exception('Themes: invalid CSS for %s', theme_id)
 			else:
 				Gtk.StyleContext.add_provider_for_screen(
 					Gdk.Screen.get_default(), provider, PRIORITY)
 				self._provider = provider
 
-		if theme_colors(name):
-			self._active = name
+		if theme_colors(theme_id):
+			self._active = theme_id
 			settings = Gtk.Settings.get_default()
 			self._orig_dark = settings.get_property('gtk-application-prefer-dark-theme')
 			self.reapply_dark()
@@ -246,10 +327,10 @@ class ThemesPlugin(PluginClass):
 		if colors:
 			Gtk.Settings.get_default().set_property(
 				'gtk-application-prefer-dark-theme', colors['dark'])
-		return False  # pour GLib.idle_add
+		return False  # for GLib.idle_add
 
 	def apply_tag_overrides(self):
-		'''(Ré)écrit les couleurs du thème dans les styles de texte de Zim'''
+		'''(Re)write the theme colors into Zim's text styles'''
 		colors = theme_colors(self._active) if self._active else None
 		if colors:
 			for style, prop, key in TAG_COLORS:
@@ -267,7 +348,7 @@ class ThemesPlugin(PluginClass):
 			self._orig_dark = None
 		if self._active is not None:
 			self._active = None
-			# Retour aux styles d'origine, puis réapplication de style.conf
+			# Back to the original styles, then re-apply style.conf
 			for style in {s for s, p, k in TAG_COLORS}:
 				if style in TextBuffer.tag_styles and style in PRISTINE_TAG_STYLES:
 					TextBuffer.tag_styles[style].clear()
@@ -277,7 +358,7 @@ class ThemesPlugin(PluginClass):
 				try:
 					ext.pageview.on_text_style_changed()
 				except Exception:
-					logger.exception('Thèmes : rechargement de style.conf impossible')
+					logger.exception('Themes: could not reload style.conf')
 		self._refresh_pageviews()
 
 	def _refresh_pageviews(self):
@@ -285,7 +366,7 @@ class ThemesPlugin(PluginClass):
 			try:
 				ext.refresh_tags()
 			except Exception:
-				logger.exception('Thèmes : rafraîchissement impossible')
+				logger.exception('Themes: could not refresh the page')
 
 	# ------------------------------------------------------------------
 	def _add_preferences_tab(self, dialog):
@@ -299,12 +380,12 @@ class ThemesPlugin(PluginClass):
 
 		start_theme = self.preferences['theme']
 		tab = ThemesTab(self)
-		notebook.append_page(tab, Gtk.Label(label='Thèmes'))
+		notebook.append_page(tab, Gtk.Label(label=tr('tab_label')))
 		tab.show_all()
 
 		def on_response(d, response):
 			if response != Gtk.ResponseType.OK and self.preferences['theme'] != start_theme:
-				self.preferences['theme'] = start_theme  # Annuler : on revient
+				self.preferences['theme'] = start_theme  # Cancel: go back
 
 		dialog.connect('response', on_response)
 
@@ -318,9 +399,7 @@ class ThemesTab(Gtk.VBox):
 
 		intro = Gtk.Label(xalign=0)
 		intro.set_line_wrap(True)
-		intro.set_markup(
-			'Cliquez sur un thème pour l\'essayer. <b>Valider</b> le garde, '
-			'<b>Annuler</b> revient au précédent.')
+		intro.set_markup(tr('intro'))
 		self.pack_start(intro, False, False, 0)
 
 		scroll = Gtk.ScrolledWindow()
@@ -332,41 +411,34 @@ class ThemesTab(Gtk.VBox):
 		self.pack_start(scroll, True, True, 0)
 
 		current = plugin.preferences['theme']
-		user_themes = set(list_user_themes())
-		for name in list_themes():
+		for theme_id, label in list_themes():
 			row = Gtk.ListBoxRow()
-			row.theme_name = name
+			row.theme_id = theme_id
 			box = Gtk.HBox(spacing=12)
 			box.set_border_width(6)
-			box.pack_start(ThemeSwatch(theme_colors(name)), False, False, 0)
-			label = name
-			if name in user_themes:
-				label += '  <small>(personnel)</small>'
-			lbl = Gtk.Label(xalign=0)
-			lbl.set_markup(label)
+			box.pack_start(ThemeSwatch(theme_colors(theme_id)), False, False, 0)
+			lbl = Gtk.Label(label=label, xalign=0)
 			box.pack_start(lbl, True, True, 0)
 			row.add(box)
 			self.listbox.add(row)
-			if name == current:
+			if theme_id == current:
 				self.listbox.select_row(row)
 
 		self.listbox.connect('row-selected', self.on_row_selected)
 
 		hint = Gtk.Label(xalign=0)
 		hint.set_line_wrap(True)
-		hint.set_markup(
-			'<small>Thèmes personnels : fichiers .css dans '
-			'<tt>~/.local/share/zim/themes/</tt> (relancer Zim pour les voir).</small>')
+		hint.set_markup(tr('hint'))
 		self.pack_start(hint, False, False, 0)
 		self.set_size_request(-1, 320)
 
 	def on_row_selected(self, listbox, row):
-		if row is not None and self.plugin.preferences['theme'] != row.theme_name:
-			self.plugin.preferences['theme'] = row.theme_name
+		if row is not None and self.plugin.preferences['theme'] != row.theme_id:
+			self.plugin.preferences['theme'] = row.theme_id
 
 
 class ThemeSwatch(Gtk.DrawingArea):
-	'''Petit aperçu : panneau | page avec titre, texte, lien'''
+	'''Small preview: side pane | page with heading, text and link'''
 
 	def __init__(self, colors):
 		Gtk.DrawingArea.__init__(self)
@@ -415,14 +487,14 @@ class ThemeSwatch(Gtk.DrawingArea):
 
 
 class ThemesPageViewExtension(PageViewExtension):
-	'''Met à jour les couleurs du texte de la page affichée'''
+	'''Keeps the text colors of the displayed page up to date'''
 
 	def __init__(self, plugin, pageview):
 		PageViewExtension.__init__(self, plugin, pageview)
 		plugin.extensions_list.append(self)
 		self.connectto(pageview, 'page-changed', lambda *a: self.refresh_tags())
-		# Zim recharge style.conf au démarrage et quand il change :
-		# on repasse nos couleurs par-dessus juste après
+		# Zim reloads style.conf at startup and whenever it changes:
+		# put our colors back on top right after
 		self.connectto(pageview.text_style, 'changed', self.on_text_style_changed)
 		plugin.apply_tag_overrides()
 		GLib.idle_add(plugin.reapply_dark)
@@ -456,7 +528,7 @@ class ThemesPageViewExtension(PageViewExtension):
 			if tag is not None:
 				update(tag, style)
 
-		# Les liens et étiquettes sont des tags anonymes créés à la volée
+		# Links and tags are anonymous text tags created on the fly
 		def visit(tag):
 			zim_tag = getattr(tag, 'zim_tag', None)
 			if zim_tag == 'link':

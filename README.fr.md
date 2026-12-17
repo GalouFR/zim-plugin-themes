@@ -5,7 +5,7 @@
 Plugin pour [Zim Desktop Wiki](https://zim-wiki.org) qui ajoute un onglet
 **Thèmes** dans *Édition → Préférences* pour changer l'apparence de Zim en un clic.
 
-![Onglet Thèmes dans les Préférences](screenshots/onglet.png)
+![Onglet Thèmes dans les Préférences](screenshots/tab-fr.png)
 
 ## Fonctionnalités
 
@@ -19,6 +19,7 @@ Plugin pour [Zim Desktop Wiki](https://zim-wiki.org) qui ajoute un onglet
 - **Thèmes personnels** : n'importe quel fichier `.css` déposé dans
   `~/.local/share/zim/themes/` apparaît dans la liste.
 - **Désactivation propre** : désactiver le plugin remet Zim exactement comme avant.
+- **Français et anglais** : l'interface suit la langue de Zim.
 
 ![Les thèmes intégrés](screenshots/themes.png)
 
@@ -41,7 +42,8 @@ Le thème peut aussi être choisi depuis *Préférences → Greffons → Thèmes
 ## Créer son propre thème
 
 Copier [`examples/Océan.css`](examples/Océan.css) dans `~/.local/share/zim/themes/`,
-le renommer et l'adapter. Le nom du fichier, sans `.css`, est le nom affiché.
+le renommer et l'adapter. Le nom du fichier, sans `.css`, est le nom affiché,
+suivi de *(personnel)*.
 Il faut relancer Zim pour qu'un nouveau fichier apparaisse dans la liste.
 
 Éléments de Zim utilisables en CSS :
@@ -69,6 +71,12 @@ entrée au dictionnaire `BUILTIN_THEMES` dans `themes/__init__.py`.
   complète donc la fenêtre des Préférences à son ouverture. Si une future version
   de Zim change cette fenêtre, l'onglet peut ne plus apparaître, mais Zim continue
   de fonctionner et le thème reste réglable depuis *Greffons → Thèmes → Configurer*.
+
+## Traductions
+
+Les textes de l'interface sont dans le dictionnaire `STRINGS` de `themes/__init__.py`.
+La langue est choisie d'après `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` ou `LANG`,
+comme Zim ; toute autre langue que le français affiche l'anglais.
 
 ## Compatibilité
 
