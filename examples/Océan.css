@@ -1,0 +1,28 @@
+/* Exemple de thème personnel pour le plugin Zim « Thèmes ».
+   Copier ce fichier dans ~/.local/share/zim/themes/ puis relancer Zim.
+   Les thèmes personnels changent les couleurs de l'interface (page,
+   panneau latéral, barre de chemin). Les couleurs du texte (titres,
+   liens, code) restent celles de style.conf. */
+
+#zim-pageview, #zim-pageview text {
+	background-color: #F3F8FB;
+	color: #14303F;
+	caret-color: #0B7A9E;
+}
+#zim-pageview text selection, #zim-pageview selection {
+	background-color: #B8DDEB;
+	color: #14303F;
+}
+#zim-sidepane, #zim-sidepane treeview, #zim-pageindex {
+	background-color: #0E3B4F;
+	color: #CDE6F0;
+}
+#zim-sidepane treeview:selected, #zim-pageindex:selected {
+	background-color: #4FB3D9;
+	color: #08222E;
+}
+.zim-pathbar-path-button:checked {
+	background-image: none;
+	background-color: #4FB3D9;
+	color: #08222E;
+}
