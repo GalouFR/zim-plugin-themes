@@ -9,8 +9,8 @@ to *Edit → Preferences*, so you can change Zim's look in one click.
 
 ## Features
 
-- **5 built-in themes**: Slate, Classic light, Dark, Sepia, Arctic,
-  plus *None* to keep your usual GTK look.
+- **9 built-in themes**: Slate, Classic light, Dark, Sepia, Arctic, Monokai,
+  Forest, Lavender and High contrast, plus *None* to keep your usual GTK look.
 - **Live preview**: a theme is applied as soon as you click it.
   *OK* keeps it, *Cancel* restores the previous one.
 - **Complete theming**: page background and text, side pane, path bar, and also

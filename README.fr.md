@@ -9,8 +9,9 @@ Plugin pour [Zim Desktop Wiki](https://zim-wiki.org) qui ajoute un onglet
 
 ## Fonctionnalités
 
-- **5 thèmes intégrés** : Ardoise, Clair classique, Sombre, Sépia, Arctique,
-  ainsi que « Aucun » pour garder l'apparence GTK habituelle.
+- **9 thèmes intégrés** : Ardoise, Clair classique, Sombre, Sépia, Arctique, Monokai,
+  Forêt, Lavande et Contraste élevé, ainsi que « Aucun » pour garder l'apparence
+  GTK habituelle.
 - **Aperçu en direct** : le thème s'applique dès qu'on clique dessus.
   *Valider* le garde, *Annuler* revient au précédent.
 - **Thème complet** : fond et texte de la page, panneau latéral, barre de chemin,

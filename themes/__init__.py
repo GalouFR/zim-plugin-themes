@@ -73,6 +73,10 @@ STRINGS = {
 	'dark': {'en': 'Dark', 'fr': 'Sombre'},
 	'sepia': {'en': 'Sepia', 'fr': 'Sépia'},
 	'arctic': {'en': 'Arctic', 'fr': 'Arctique'},
+	'monokai': {'en': 'Monokai', 'fr': 'Monokai'},
+	'forest': {'en': 'Forest', 'fr': 'Forêt'},
+	'lavender': {'en': 'Lavender', 'fr': 'Lavande'},
+	'contrast': {'en': 'High contrast', 'fr': 'Contraste élevé'},
 }
 
 
@@ -112,7 +116,7 @@ BUILTIN_THEMES = {
 		dark=False,
 		page_bg='#FFFFFF', page_fg='#000000', select_bg='#B5D5FF', caret='#000000',
 		side_bg='#F6F5F4', side_hover='#E8E6E3', side_fg='#2E3436',
-		accent='#3584E4', accent_fg='#FFFFFF',
+		accent='#1C71D8', accent_fg='#FFFFFF',
 		heading='#4E9A06', link='#1A5FB4', tag='#CE5C00',
 		code='#2E3436', code_bg='#F0F0F0', mark='#FFFF00', strike='#808080',
 	),
@@ -122,7 +126,7 @@ BUILTIN_THEMES = {
 		side_bg='#16191D', side_hover='#262B32', side_fg='#ABB2BF',
 		accent='#61AFEF', accent_fg='#0F1215',
 		heading='#98C379', link='#61AFEF', tag='#D19A66',
-		code='#E5C07B', code_bg='#2A2F37', mark='#7A6200', strike='#6B7280',
+		code='#E5C07B', code_bg='#2A2F37', mark='#5E4B00', strike='#6B7280',
 	),
 	'sepia': dict(
 		dark=False,
@@ -130,7 +134,7 @@ BUILTIN_THEMES = {
 		side_bg='#5B4636', side_hover='#6B5444', side_fg='#EADBC8',
 		accent='#C8A27A', accent_fg='#2E2218',
 		heading='#8B4513', link='#1F5F8B', tag='#A0522D',
-		code='#6B3E26', code_bg='#EADFC5', mark='#F2D16B', strike='#9A8C7A',
+		code='#6B3E26', code_bg='#EADFC5', mark='#F2D16B', strike='#85776A',
 	),
 	'arctic': dict(
 		dark=True,
@@ -138,7 +142,39 @@ BUILTIN_THEMES = {
 		side_bg='#242933', side_hover='#323A48', side_fg='#C4CCD8',
 		accent='#88C0D0', accent_fg='#1E222A',
 		heading='#A3BE8C', link='#81A1C1', tag='#D08770',
-		code='#EBCB8B', code_bg='#3B4252', mark='#7D6A2E', strike='#7B8394',
+		code='#EBCB8B', code_bg='#3B4252', mark='#5F5122', strike='#7B8394',
+	),
+	'monokai': dict(
+		dark=True,
+		page_bg='#272822', page_fg='#F8F8F2', select_bg='#49483E', caret='#F8F8F0',
+		side_bg='#1E1F1C', side_hover='#3E3D32', side_fg='#CFCFC2',
+		accent='#A6E22E', accent_fg='#1E1F1C',
+		heading='#F92672', link='#66D9EF', tag='#FD971F',
+		code='#E6DB74', code_bg='#3E3D32', mark='#6B5F1A', strike='#75715E',
+	),
+	'forest': dict(
+		dark=True,
+		page_bg='#1F2A24', page_fg='#DCE5DD', select_bg='#355443', caret='#8FD19E',
+		side_bg='#17201B', side_hover='#24332B', side_fg='#B7C9BB',
+		accent='#8FD19E', accent_fg='#13201A',
+		heading='#A9DC76', link='#7FC8D6', tag='#E3A857',
+		code='#E8C872', code_bg='#2A3830', mark='#6B5A1E', strike='#7A8A7F',
+	),
+	'lavender': dict(
+		dark=False,
+		page_bg='#FAF8FF', page_fg='#2B2540', select_bg='#DCD3F5', caret='#6A4FB3',
+		side_bg='#4B3F72', side_hover='#5A4D85', side_fg='#E6E0F7',
+		accent='#B9A7EB', accent_fg='#241C3D',
+		heading='#6A4FB3', link='#2F6DB5', tag='#B5527A',
+		code='#7A3E9D', code_bg='#EFEAFB', mark='#FFE7A3', strike='#8C87A0',
+	),
+	'contrast': dict(
+		dark=True,
+		page_bg='#000000', page_fg='#FFFFFF', select_bg='#0050A0', caret='#FFFF00',
+		side_bg='#000000', side_hover='#262626', side_fg='#FFFFFF',
+		accent='#FFFF00', accent_fg='#000000',
+		heading='#FFFF00', link='#00FFFF', tag='#FFA500',
+		code='#7CFF7C', code_bg='#1A1A1A', mark='#7A1FA0', strike='#B0B0B0',
 	),
 }
 
